@@ -1,0 +1,50 @@
+---
+- name: Update system packages
+  apt:
+    update_cache: yes
+    upgrade: dist
+
+- name: Install required packages
+  apt:
+    name: "{{ item }}"
+    state: latest
+  loop:
+    - docker.io
+    - docker-compose
+    - git
+    - curl
+    - ca-certificates
+    - gnupg
+    - lsb-release
+
+- name: Add Docker GPG key
+  apt_key:
+    url: https://download.docker.com/linux/ubuntu/gpg
+    state: present
+
+- name: Add Docker repository
+  apt_repository:
+    repo: "deb [arch=amd64] https://download.docker.com/linux/ubuntu {{ ansible_distribution_release }} stable"
+    state: present
+
+- name: Install GitLab Runner
+  shell: |
+    curl -L https://packages.gitlab.com/install/repositories/runner/gitlab-runner/script.deb.sh | sudo bash
+    apt-get install gitlab-runner -y
+
+- name: Register GitLab Runner
+  template:
+    src: register-runner.sh.j2
+    dest: /tmp/register-runner.sh
+    mode: 0755
+  when: gitlab_runner_register
+
+- name: Run registration script
+  shell: /tmp/register-runner.sh
+  environment:
+    RUNNER_NAME: "{{ gitlab_runner_name }}"
+    TOKEN: "{{ gitlab_runner_token }}"
+    TAG: "{{ gitlab_runner_tags }}"
+  when: gitlab_runner_register
+  register: registration_result
+  changed_when: "'Runner registered successfully' in registration_result.stdout"

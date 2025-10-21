@@ -1,0 +1,13 @@
+#!/bin/bash
+
+gitlab-runner register \
+  --non-interactive \
+  --name "${RUNNER_NAME}" \
+  --url "{{ gitlab_runner_url }}" \
+  --registration-token "${TOKEN}" \
+  --executor "shell" \
+  --tag-list "${TAG}" \
+  --run-untagged="{{ gitlab_runner_run_untagged }}" \
+  --locked=false
+
+echo "Runner registered successfully"

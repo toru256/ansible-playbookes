@@ -1,0 +1,9 @@
+---
+- name: Install and configure GitLab Runner
+  hosts: all
+  become: true
+  vars_files:
+    - roles/gitlab-runner/vars/main.yml
+
+  roles:
+    - gitlab-runner

@@ -1,0 +1,7 @@
+---
+gitlab_runner_register: true
+gitlab_runner_name: "yc-runner"
+gitlab_runner_url: "https://gitlab.com"
+gitlab_runner_token: "YOUR_REGISTRATION_TOKEN"
+gitlab_runner_tags: "yc,shell"
+gitlab_runner_run_untagged: "false"
